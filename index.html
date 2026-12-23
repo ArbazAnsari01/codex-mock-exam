@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Daybook — Expense Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202923;
+      --muted: #758078;
+      --line: #e7ebe6;
+      --paper: #fff;
+      --canvas: #f5f7f4;
+      --green: #315e45;
+      --green-soft: #eaf2ec;
+      --red: #a4564d;
+      --shadow: 0 16px 48px rgba(34, 48, 38, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1040px, calc(100% - 40px)); margin: 0 auto; padding: 36px 0 64px; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 34px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 700; letter-spacing: -.04em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: white; background: var(--green); font-size: 18px; }
+    .today { color: var(--muted); font-size: 13px; }
+    .intro { margin-bottom: 25px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font-size: clamp(28px, 5vw, 38px); letter-spacing: -.055em; line-height: 1.1; }
+    .intro p { margin: 0; color: var(--muted); font-size: 14px; }
+    .summary { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+    .stat { padding: 20px 22px; }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-value { margin-top: 9px; font-size: clamp(23px, 4vw, 31px); font-weight: 720; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+    .stat.main { color: white; border: 0; background: var(--green); }
+    .stat.main .stat-label { color: #d3e2d7; }
+    .stat-note { margin-top: 6px; color: #d3e2d7; font-size: 11px; }
+    .content { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .form-card { padding: 22px; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 18px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+    .section-title small { color: var(--muted); font-size: 11px; font-weight: 500; }
+    label { display: block; margin: 14px 0 7px; color: #4f5a52; font-size: 11px; font-weight: 650; }
+    input, select { width: 100%; height: 42px; border: 1px solid #e1e6e1; border-radius: 9px; outline: none; background: #fff; color: var(--ink); padding: 0 12px; transition: border-color .15s, box-shadow .15s; }
+    input:focus, select:focus { border-color: #88a891; box-shadow: 0 0 0 3px rgba(49, 94, 69, .1); }
+    input::placeholder { color: #a9b0aa; }
+    .amount-wrap { position: relative; }
+    .currency { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--muted); }
+    .amount-wrap input { padding-left: 28px; }
+    .add-button { width: 100%; height: 43px; margin-top: 20px; border: 0; border-radius: 9px; background: var(--green); color: white; font-size: 12px; font-weight: 700; transition: background .15s, transform .15s; }
+    .add-button:hover { background: #264c37; transform: translateY(-1px); }
+    .list-card { overflow: hidden; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 19px 21px 15px; }
+    .list-head .section-title { margin: 0; }
+    .filters { display: flex; gap: 7px; }
+    .category-filter { width: auto; min-width: 118px; height: 31px; padding: 0 9px; border-radius: 7px; font-size: 10px; font-weight: 650; }
+    .filter { padding: 7px 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 650; }
+    .filter:hover { background: #f4f6f3; }
+    .filter.active { border-color: var(--line); background: #f6f8f5; color: var(--green); }
+    .transaction { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto 52px; gap: 12px; align-items: center; padding: 14px 21px; border-top: 1px solid var(--line); }
+    .icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--green-soft); font-size: 17px; }
+    .tx-name { overflow: hidden; color: #303a33; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-meta { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .tx-amount { color: #303a33; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .delete { display: grid; place-items: center; width: 52px; height: 29px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #758078; font-size: 10px; font-weight: 650; }
+    .delete:hover { background: #fbefed; color: var(--red); }
+    .empty { padding: 46px 20px; text-align: center; }
+    .empty-mark { display: grid; place-items: center; width: 42px; height: 42px; margin: 0 auto 12px; border-radius: 13px; background: var(--green-soft); font-size: 19px; }
+    .empty strong { font-size: 13px; }
+    .empty p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .footer { margin-top: 22px; color: #9aa39b; font-size: 10px; text-align: center; }
+    .toast { position: fixed; right: 22px; bottom: 22px; padding: 11px 15px; border-radius: 9px; background: #253d2d; color: white; font-size: 12px; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 720px) { .shell { width: min(100% - 28px, 540px); padding-top: 22px; } header { margin-bottom: 27px; } .summary { grid-template-columns: 1fr 1fr; gap: 10px; } .stat.main { grid-column: 1 / -1; } .stat { padding: 16px; } .content { grid-template-columns: 1fr; } .form-card { order: 0; } .list-card { order: 1; } }
+    @media (max-width: 420px) { .today { font-size: 11px; } .list-head { align-items: flex-start; flex-direction: column; } .filters { width: 100%; } .filter { flex: 1; } .transaction { padding: 12px 14px; gap: 9px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark">↗</span> daybook</div>
+      <div class="today" id="today"></div>
+    </header>
+    <section class="intro">
+      <div class="eyebrow">Your money, in view</div>
+      <h1>Expense tracker</h1>
+      <p>A little clarity for the everyday.</p>
+    </section>
+    <section class="summary" aria-label="Expense summary">
+      <article class="card stat main"><div class="stat-label">Spent this month</div><div class="stat-value" id="month-total">$0.00</div><div class="stat-note" id="month-note">No expenses recorded yet</div></article>
+      <article class="card stat"><div class="stat-label">All time</div><div class="stat-value" id="all-total">$0.00</div></article>
+      <article class="card stat"><div class="stat-label">Transactions</div><div class="stat-value" id="tx-count">0</div></article>
+    </section>
+    <section class="content">
+      <form class="card form-card" id="expense-form">
+        <h2 class="section-title">Add an expense <small>takes a moment</small></h2>
+        <label for="description">What was it for?</label>
+        <input id="description" name="description" maxlength="60" placeholder="e.g. Sunday groceries" required autocomplete="off">
+        <label for="amount">Amount</label>
+        <div class="amount-wrap"><span class="currency">$</span><input id="amount" name="amount" type="number" min="0.01" max="999999999" step="0.01" placeholder="0.00" required inputmode="decimal"></div>
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="Food">🍜 &nbsp; Food</option>
+          <option value="Travel">🚲 &nbsp; Travel</option>
+          <option value="Bills">🏠 &nbsp; Bills</option>
+          <option value="Shopping">🛍️ &nbsp; Shopping</option>
+          <option value="Health">🌿 &nbsp; Health</option>
+          <option value="Entertainment">🎟️ &nbsp; Entertainment</option>
+          <option value="Other">✳️ &nbsp; Other</option>
+        </select>
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" required>
+        <button class="add-button" type="submit">Add expense <span aria-hidden="true">↗</span></button>
+      </form>
+      <section class="card list-card" aria-labelledby="list-title">
+        <div class="list-head">
+          <h2 class="section-title" id="list-title">Recent expenses <small id="list-count">0 entries</small></h2>
+          <div class="filters">
+            <select id="category-filter" class="category-filter" aria-label="Filter by category">
+              <option value="all">All</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Bills">Bills</option>
+            </select>
+            <button type="button" class="filter active" data-filter="all">All time</button>
+            <button type="button" class="filter" data-filter="month">This month</button>
+          </div>
+        </div>
+        <div id="transactions"></div>
+      </section>
+    </section>
+    <div class="footer">Your expenses stay on this device.</div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'daybook-expenses-v1';
+      const icons = { 'Food & drink': '🍜', Transport: '🚲', Home: '🏠', Shopping: '🛍️', Health: '🌿', Entertainment: '🎟️', Other: '✳️' };
+      const today = new Date();
+      const localDate = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+      const monthKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const money = amount => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(amount);
+      const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      let expenses = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(saved)) expenses = saved.filter(item => item && typeof item.id === 'string' && typeof item.description === 'string' && Number.isFinite(item.amount) && typeof item.category === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date));
+      } catch (_) { expenses = []; }
+      let activeFilter = 'all';
+      const $ = selector => document.querySelector(selector);
+      $('#today').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(today);
+      $('#date').value = localDate(today);
+
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses)); }
+        catch (_) { showToast('Could not save in this browser.'); }
+      }
+      function render() {
+        const nowMonth = monthKey(today);
+        const monthly = expenses.filter(item => item.date.slice(0, 7) === nowMonth).reduce((sum, item) => sum + item.amount, 0);
+        const all = expenses.reduce((sum, item) => sum + item.amount, 0);
+        $('#month-total').textContent = money(monthly);
+        $('#all-total').textContent = money(all);
+        $('#tx-count').textContent = expenses.length;
+        $('#month-note').textContent = expenses.filter(item => item.date.slice(0, 7) === nowMonth).length === 1 ? '1 expense this month' : `${expenses.filter(item => item.date.slice(0, 7) === nowMonth).length} expenses this month`;
+        $('#list-count').textContent = `${expenses.length} ${expenses.length === 1 ? 'entry' : 'entries'}`;
+        const selectedCategory = $('#category-filter').value;
+        const shown = [...expenses].filter(item => {
+          const matchesDate = activeFilter === 'all' || item.date.slice(0, 7) === nowMonth;
+          const category = item.category === 'Food & drink' ? 'Food' : item.category === 'Transport' ? 'Travel' : item.category === 'Home' ? 'Bills' : item.category;
+          return matchesDate && (selectedCategory === 'all' || category === selectedCategory);
+        }).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        const container = $('#transactions');
+        if (!shown.length) {
+          container.innerHTML = `<div class="empty"><div class="empty-mark">${activeFilter === 'month' && expenses.length ? '☀️' : '✦'}</div><strong>${activeFilter === 'month' && expenses.length ? 'Nothing logged this month' : 'A fresh start'}</strong><p>${activeFilter === 'month' && expenses.length ? 'Your expenses for this month will show up here.' : 'Add your first expense to see it here.'}</p></div>`;
+          return;
+        }
+        container.innerHTML = shown.map(item => {
+          const date = new Date(`${item.date}T12:00:00`);
+          const dateLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric' }).format(date);
+          return `<article class="transaction"><div class="icon" aria-hidden="true">${icons[item.category] || '✳️'}</div><div><div class="tx-name">${escapeHTML(item.description)}</div><div class="tx-meta">${escapeHTML(item.category)} · ${dateLabel}</div></div><div class="tx-amount">${money(item.amount)}</div><button class="delete" type="button" aria-label="Delete ${escapeHTML(item.description)}" data-delete="${escapeHTML(item.id)}" title="Delete expense">Delete</button></article>`;
+        }).join('');
+      }
+      let toastTimer;
+      function showToast(message) {
+        const toast = $('#toast'); toast.textContent = message; toast.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+      $('#expense-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const amount = Number(data.get('amount'));
+        const description = String(data.get('description')).trim();
+        if (!description || !Number.isFinite(amount) || amount <= 0) return;
+        expenses.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, description, amount: Math.round(amount * 100) / 100, category: String(data.get('category')), date: String(data.get('date')) });
+        save(); activeFilter = 'all'; $('#category-filter').value = 'all'; document.querySelectorAll('.filter').forEach(button => button.classList.toggle('active', button.dataset.filter === 'all'));
+        event.currentTarget.reset(); $('#date').value = localDate(today); render(); $('#description').focus(); showToast('Expense added');
+      });
+      $('#transactions').addEventListener('click', event => {
+        const button = event.target.closest('[data-delete]');
+        if (!button) return;
+        expenses = expenses.filter(item => item.id !== button.dataset.delete); save(); render(); showToast('Expense removed');
+      });
+      document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll('.filter').forEach(item => item.classList.toggle('active', item === button)); render();
+      }));
+      $('#category-filter').addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+</html>
